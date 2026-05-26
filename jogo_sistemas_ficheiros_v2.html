@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo: Mestres dos Sistemas de Ficheiros</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a, #312e81);
+            color: #e0f2fe;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #1e2937, #334155);
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            overflow: hidden;
+            border: 3px solid #60a5fa;
+        }
+        header {
+            background: linear-gradient(90deg, #1e40af, #3b82f6);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        h1 { margin: 0; font-size: 2.4em; text-shadow: 0 3px 6px rgba(0,0,0,0.3); }
+        h2 { color: #bae6fd; border-bottom: 3px solid #60a5fa; padding-bottom: 12px; }
+        
+        .section {
+            padding: 30px;
+            display: none;
+        }
+        .active { display: block; }
+        
+        .card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid #60a5fa;
+            border-radius: 12px;
+            padding: 22px;
+            margin: 18px 0;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+        }
+        
+        .analogia {
+            background: linear-gradient(135deg, #4338ca, #6366f1);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 8px solid #facc15;
+            margin: 20px 0;
+            color: #e0f2fe;
+            font-size: 1.1em;
+        }
+        
+        button {
+            background: linear-gradient(90deg, #2563eb, #3b82f6);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            margin: 10px 6px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.4);
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #1d4ed8, #2563eb);
+            transform: translateY(-3px);
+        }
+        button:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.6;
+        }
+        button.btn-proximo {
+            background: linear-gradient(90deg, #059669, #10b981);
+        }
+        button.btn-proximo:hover {
+            background: linear-gradient(90deg, #047857, #059669);
+        }
+        
+        .option {
+            display: block;
+            background: #1e2937;
+            padding: 16px;
+            margin: 12px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid #475569;
+            transition: all 0.3s;
+            font-size: 1.05em;
+        }
+        .option:hover {
+            background: #334155;
+            border-color: #93c5fd;
+            transform: scale(1.02);
+        }
+        .option.correct {
+            background: #166534;
+            border-color: #4ade80;
+            animation: pulse 0.6s;
+        }
+        .option.incorrect {
+            background: #991b1b;
+            border-color: #f87171;
+            animation: shake 0.6s;
+        }
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .explicacao {
+            background: #1e3a8a;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 6px solid #67e8f9;
+            display: none;
+        }
+        .explicacao.visible {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .resultado-matching {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .resultado-matching.correto {
+            background: #166534;
+            border: 2px solid #4ade80;
+            color: #bbf7d0;
+        }
+        .resultado-matching.errado {
+            background: #991b1b;
+            border: 2px solid #f87171;
+            color: #fecaca;
+        }
+        
+        .progress-bar-container {
+            background: #1e2937;
+            border-radius: 10px;
+            height: 12px;
+            margin: 10px 30px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #22d3ee, #a5f3fc);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        select, textarea {
+            background: #1e2937;
+            color: #e0f2fe;
+            border: 2px solid #60a5fa;
+            border-radius: 8px;
+            padding: 12px;
+            width: 100%;
+            font-family: inherit;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            margin-top: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #0f172a;
+            color: #bae6fd;
+        }
+        .score {
+            font-size: 2em;
+            font-weight: bold;
+            color: #67e8f9;
+            text-align: center;
+        }
+        .pontuacao-nivel {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #facc15;
+            margin: 10px 0;
+        }
+        
+        .contador-perguntas {
+            color: #bae6fd;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌟 Mestres dos Sistemas de Ficheiros</h1>
+            <p>UC02629 — Aprende de forma clara e divertida</p>
+        </header>
+        
+        <!-- Menu Principal -->
+        <div id="menu" class="section active">
+            <div class="card">
+                <h2>Bem-vindo ao Jogo Educativo!</h2>
+                <p style="font-size:1.1em;">Este jogo foi especialmente criado para quem está a começar do zero. Vamos usar analogias simples do dia a dia para entender tudo.</p>
+                
+                <div class="analogia">
+                    <strong>🔑 O que é um Sistema de Ficheiros?</strong><br><br>
+                    Imagina o teu disco rígido como um grande armário. O <strong>sistema de ficheiros</strong> é o método de organização desse armário: como colocas as coisas nas prateleiras, como encontras rapidamente o que precisas, quanto peso (tamanho) cada prateleira aguenta e se tem fechadura de segurança.
+                </div>
+                
+                <button onclick="iniciarJogo()" style="font-size:1.3em; padding:16px 32px;">Começar a Aprender →</button>
+            </div>
+        </div>
+        
+        <!-- Nível 1: Introdução + Matching -->
+        <div id="nivel1" class="section">
+            <h2>Nível 1 — Conhece os Sistemas de Ficheiros</h2>
+            <div id="info-sistemas"></div>
+            <h3>Faz a correspondência correta:</h3>
+            <div id="matching-questions"></div>
+            <div id="resultado-matching" style="display:none;"></div>
+            <div style="margin-top: 20px;">
+                <button id="btn-verificar-matching" onclick="verificarMatching()">Verificar Respostas</button>
+                <button id="btn-proximo-nivel1" onclick="proximoNivel()" style="display:none;" class="btn-proximo">Continuar para Nível 2 →</button>
+            </div>
+        </div>
+        
+        <!-- Nível 2: Quiz com explicações -->
+        <div id="nivel2" class="section">
+            <h2>Nível 2 — Testa e Aprende</h2>
+            <div id="quiz-container"></div>
+            <div class="pontuacao-nivel" id="pontuacao-nivel2" style="display:none;"></div>
+            <button id="btn-proximo-nivel2" onclick="proximoNivel()" style="display:none;" class="btn-proximo">Próximo Nível →</button>
+        </div>
+        
+        <!-- Nível 3: Cenários Práticos -->
+        <div id="nivel3" class="section">
+            <h2>Nível 3 — Decisões Reais (Análise)</h2>
+            <div id="cenario-container"></div>
+            <div id="resultado-cenarios" style="display:none;"></div>
+            <button id="btn-verificar-cenarios" onclick="verificarCenarios()">Verificar Cenários</button>
+            <button id="btn-finalizar" onclick="finalizarJogo()" style="display:none;" class="btn-proximo">Ver Resultados Finais</button>
+        </div>
+        
+        <!-- Resultados -->
+        <div id="resultados" class="section">
+            <h2>🎉 Conclusão do Jogo</h2>
+            <p class="score" id="pontuacao-final">Pontuação: 0 / 100</p>
+            <div id="feedback-final" style="font-size:1.15em;"></div>
+            <button onclick="reiniciarJogo()">Jogar Novamente</button>
+        </div>
+        
+        <div class="progress-bar-container">
+            <div class="progress" id="progress-bar"></div>
+        </div>
+        
+        <footer>
+            FAT32 • exFAT • NTFS • EXT4 • XFS • Btrfs • ZFS
+        </footer>
+    </div>
+
+    <script>
+        let pontuacao = 0;
+        let quizConcluido = false;
+        let matchingVerificado = false;
+        let cenariosVerificados = false;
+        let perguntaRespondida = false; // Controla se a pergunta atual já foi respondida
+        
+        const sistemas = {
+            FAT32: { cor: "#eab308", desc: "Simples e compatível com quase tudo. Limite de 4GB por ficheiro. Como um armário antigo e básico." },
+            exFAT: { cor: "#22d3ee", desc: "Versão moderna do FAT32. Suporta ficheiros muito grandes. Ideal para pendrives e discos externos." },
+            NTFS:  { cor: "#a855f7", desc: "Sistema moderno do Windows. Seguro, com permissões e recuperação de erros. Ótimo para discos internos." },
+            EXT4:  { cor: "#4ade80", desc: "Padrão do Linux. Muito estável, rápido e suporta discos grandes. Perfeito para servidores." },
+            XFS:   { cor: "#f97316", desc: "Excelente para grandes volumes de dados e alta velocidade." }
+        };
+        
+        function criarInfoSistemas() {
+            let html = `<h3>Conhece os principais sistemas:</h3>`;
+            for (let key in sistemas) {
+                html += `
+                    <div class="card" style="border-left: 6px solid ${sistemas[key].cor};">
+                        <strong style="color:${sistemas[key].cor}; font-size:1.2em;">${key}</strong><br>
+                        ${sistemas[key].desc}
+                    </div>
+                `;
+            }
+            document.getElementById('info-sistemas').innerHTML = html;
+        }
+        
+        const matchingData = [
+            { 
+                situacao: "Pen USB para usar em Windows, macOS e Linux", 
+                correta: "exFAT",
+                explicacao: "O exFAT é o ideal porque é compatível com todos os sistemas operativos modernos e não tem o limite de 4GB do FAT32."
+            },
+            { 
+                situacao: "Disco interno de Windows 10", 
+                correta: "NTFS",
+                explicacao: "O NTFS é o sistema nativo do Windows, oferecendo segurança, permissões e suporte a ficheiros muito grandes."
+            },
+            { 
+                situacao: "Partição raiz de Ubuntu", 
+                correta: "EXT4",
+                explicacao: "O EXT4 é o sistema de ficheiros padrão do Linux, muito estável e otimizado para este sistema operativo."
+            },
+            { 
+                situacao: "Disco externo para armazenar ficheiros de vídeo maiores que 4GB", 
+                correta: "exFAT",
+                explicacao: "Para ficheiros grandes em discos externos, o exFAT é a melhor escolha por combinar compatibilidade com suporte a ficheiros grandes."
+            },
+            { 
+                situacao: "Servidor Linux com grande volume de dados", 
+                correta: "EXT4",
+                explicacao: "O EXT4 é a escolha mais confiável para servidores Linux, oferecendo excelente desempenho e estabilidade."
+            }
+        ];
+        
+        function criarMatching() {
+            let html = '';
+            matchingData.forEach((item, index) => {
+                let opcoes = Object.keys(sistemas);
+                html += `
+                    <div class="card" id="matching-card-${index}">
+                        <strong>${index + 1}. ${item.situacao}</strong><br><br>
+                        <select id="select-${index}" class="matching-select">
+                            <option value="">Escolhe uma opção...</option>
+                            ${opcoes.map(op => `<option value="${op}">${op}</option>`).join('')}
+                        </select>
+                        <div id="resultado-matching-${index}" class="resultado-matching" style="display:none;"></div>
+                    </div>
+                `;
+            });
+            document.getElementById('matching-questions').innerHTML = html;
+        }
+        
+        function verificarMatching() {
+            if (matchingVerificado) return;
+            
+            let acertos = 0;
+            
+            matchingData.forEach((item, index) => {
+                const select = document.getElementById(`select-${index}`);
+                const resultadoDiv = document.getElementById(`resultado-matching-${index}`);
+                const respostaUsuario = select.value;
+                
+                // Desabilitar o select
+                select.disabled = true;
+                select.classList.add('disabled');
+                
+                // Mostrar resultado
+                resultadoDiv.style.display = 'block';
+                
+                if (respostaUsuario === item.correta) {
+                    acertos++;
+                    resultadoDiv.className = 'resultado-matching correto';
+                    resultadoDiv.innerHTML = `✅ Correto! ${item.explicacao}`;
+                } else if (respostaUsuario === '') {
+                    resultadoDiv.className = 'resultado-matching errado';
+                    resultadoDiv.innerHTML = `❌ Não respondeste! A resposta correta é <strong>${item.correta}</strong>. ${item.explicacao}`;
+                } else {
+                    resultadoDiv.className = 'resultado-matching errado';
+                    resultadoDiv.innerHTML = `❌ Errado! Escolheste <strong>${respostaUsuario}</strong>, mas a resposta correta é <strong>${item.correta}</strong>. ${item.explicacao}`;
+                }
+            });
+            
+            const pontos = Math.round((acertos / matchingData.length) * 30);
+            pontuacao += pontos;
+            matchingVerificado = true;
+            
+            // Mostrar resultado geral
+            const resultadoGeral = document.getElementById('resultado-matching');
+            resultadoGeral.style.display = 'block';
+            resultadoGeral.innerHTML = `
+                <div class="card" style="text-align:center;">
+                    <h3>Resultado do Nível 1</h3>
+                    <p style="font-size:1.3em;">Acertos: <strong>${acertos}/${matchingData.length}</strong></p>
+                    <p class="pontuacao-nivel">+${pontos} pontos</p>
+                </div>
+            `;
+            
+            // Mostrar botão de continuar
+            document.getElementById('btn-verificar-matching').style.display = 'none';
+            document.getElementById('btn-proximo-nivel1').style.display = 'inline-block';
+            
+            atualizarProgresso();
+        }
+        
+        const perguntasQuiz = [
+            {
+                pergunta: "O que é um sistema de ficheiros?",
+                opcoes: [
+                    "Um programa que limpa vírus",
+                    "A forma como o computador organiza, guarda e encontra os ficheiros no disco",
+                    "O nome do disco rígido",
+                    "Uma ligação à internet"
+                ],
+                correta: 1,
+                explicacao: "É a 'organização' do armário (disco). Sem ele, o computador não saberia onde guardar ou encontrar os ficheiros."
+            },
+            {
+                pergunta: "Porque é que o FAT32 não é bom para ficheiros grandes?",
+                opcoes: [
+                    "É muito lento",
+                    "Tem um limite máximo de 4 GB por ficheiro",
+                    "Só funciona no Windows",
+                    "Não é seguro"
+                ],
+                correta: 1,
+                explicacao: "Como um armário que não consegue guardar malas maiores que 4GB. Qualquer ficheiro maior que isso simplesmente não cabe no FAT32."
+            },
+            {
+                pergunta: "Qual é a grande vantagem do NTFS?",
+                opcoes: [
+                    "É o mais rápido em pendrives",
+                    "Suporta ficheiros enormes, tem segurança (permissões) e recuperação de erros",
+                    "Funciona perfeitamente em todos os sistemas",
+                    "Não precisa de formatação"
+                ],
+                correta: 1,
+                explicacao: "É como um armário moderno com fechadura de segurança e um registo automático de tudo o que entra e sai, permitindo recuperar informações em caso de problemas."
+            },
+            {
+                pergunta: "Porque é que o EXT4 é o mais usado no Linux?",
+                opcoes: [
+                    "Porque é obrigatório por lei",
+                    "Pela sua grande estabilidade, velocidade e suporte a discos muito grandes",
+                    "Porque tem o melhor design visual",
+                    "Porque é o único compatível com Windows"
+                ],
+                correta: 1,
+                explicacao: "O EXT4 é robusto, confiável e foi desenvolvido especificamente para ambientes Linux, sendo a escolha padrão na maioria das distribuições."
+            }
+        ];
+        
+        let perguntaAtual = 0;
+        let respostasQuiz = [];
+        
+        function mostrarPergunta() {
+            if (perguntaAtual >= perguntasQuiz.length) return;
+            
+            perguntaRespondida = false;
+            
+            const q = perguntasQuiz[perguntaAtual];
+            let html = `
+                <div class="card">
+                    <div class="contador-perguntas">Pergunta ${perguntaAtual + 1} de ${perguntasQuiz.length}</div>
+                    <h3>${q.pergunta}</h3>
+                    <div id="opcoes-quiz"></div>
+                    <div id="explicacao-quiz" class="explicacao"></div>
+                    <div id="botoes-navegacao" style="margin-top: 15px;"></div>
+                </div>
+            `;
+            document.getElementById('quiz-container').innerHTML = html;
+            
+            let opcoesHtml = '';
+            q.opcoes.forEach((op, i) => {
+                opcoesHtml += `<div class="option" onclick="responderQuiz(${i})" id="opcao-${i}">${op}</div>`;
+            });
+            document.getElementById('opcoes-quiz').innerHTML = opcoesHtml;
+        }
+        
+        window.responderQuiz = function(indice) {
+            if (perguntaRespondida) return; // Evita responder múltiplas vezes
+            
+            perguntaRespondida = true;
+            
+            const q = perguntasQuiz[perguntaAtual];
+            const opcoes = document.querySelectorAll('#opcoes-quiz .option');
+            const explicacaoDiv = document.getElementById('explicacao-quiz');
+            const botoesNavegacao = document.getElementById('botoes-navegacao');
+            
+            // Desabilitar todas as opções
+            opcoes.forEach(op => {
+                op.classList.add('disabled');
+                op.style.pointerEvents = 'none';
+            });
+            
+            // Marcar a correta
+            document.getElementById(`opcao-${q.correta}`).classList.add('correct');
+            
+            // Se errou, marcar a errada
+            let acertou = false;
+            if (indice === q.correta) {
+                acertou = true;
+            } else {
+                document.getElementById(`opcao-${indice}`).classList.add('incorrect');
+            }
+            
+            respostasQuiz.push({ pergunta: perguntaAtual, acertou: acertou });
+            
+            // Mostrar explicação
+            explicacaoDiv.innerHTML = `
+                <strong>${acertou ? '✅ Correto!' : '❌ Errado!'}</strong><br><br>
+                <strong>Explicação:</strong><br>
+                ${q.explicacao}
+                ${!acertou ? `<br><br><strong>A resposta correta era:</strong> "${q.opcoes[q.correta]}"` : ''}
+            `;
+            explicacaoDiv.classList.add('visible');
+            
+            // Mostrar botão de próximo
+            if (perguntaAtual < perguntasQuiz.length - 1) {
+                botoesNavegacao.innerHTML = `
+                    <button onclick="proximaPergunta()" class="btn-proximo">
+                        Próxima Pergunta →
+                    </button>
+                `;
+            } else {
+                botoesNavegacao.innerHTML = `
+                    <button onclick="finalizarQuiz()" class="btn-proximo">
+                        Terminar Quiz ✓
+                    </button>
+                `;
+            }
+        };
+        
+        function proximaPergunta() {
+            perguntaAtual++;
+            mostrarPergunta();
+        }
+        
+        function finalizarQuiz() {
+            quizConcluido = true;
+            const acertos = respostasQuiz.filter(r => r.acertou).length;
+            const pontos = acertos * 15;
+            pontuacao += pontos;
+            
+            document.getElementById('quiz-container').innerHTML = `
+                <div class="card" style="text-align:center;">
+                    <h3>Nível 2 Concluído!</h3>
+                    <p style="font-size:1.3em;">Acertos: <strong>${acertos}/${perguntasQuiz.length}</strong></p>
+                    <p class="pontuacao-nivel">+${pontos} pontos</p>
+                    <p style="color:#bae6fd;">Revê as explicações para reforçar a aprendizagem.</p>
+                </div>
+            `;
+            
+            document.getElementById('btn-proximo-nivel2').style.display = 'inline-block';
+            atualizarProgresso();
+        }
+        
+        const dadosCenarios = [
+            { 
+                titulo: "Servidor de ficheiros para uma empresa que usa Linux", 
+                correta: "EXT4", 
+                justificacao: "O EXT4 é a escolha ideal para servidores Linux devido à sua grande estabilidade, excelente desempenho e suporte a discos de grande capacidade. É o sistema de ficheiros mais testado e confiável para ambientes Linux empresariais."
+            },
+            { 
+                titulo: "Disco externo para backups semanais no Windows", 
+                correta: "NTFS", 
+                justificacao: "O NTFS é a melhor opção para Windows porque oferece recursos de segurança como permissões de acesso, encriptação e journaling (registo de alterações), essenciais para backups fiáveis."
+            },
+            { 
+                titulo: "Pen USB para partilhar ficheiros com colegas que usam Windows, Mac e Linux", 
+                correta: "exFAT", 
+                justificacao: "O exFAT é perfeito para este cenário porque é compatível com todos os sistemas operativos modernos e suporta ficheiros grandes, ao contrário do FAT32 que tem limite de 4GB."
+            }
+        ];
+        
+        function criarCenarios() {
+            let html = '<h3>Analisa cada situação e escolhe o melhor sistema de ficheiros:</h3>';
+            dadosCenarios.forEach((c, i) => {
+                html += `
+                    <div class="card" id="cenario-card-${i}">
+                        <strong>${i + 1}. ${c.titulo}</strong><br><br>
+                        <select id="cenario-select-${i}" class="cenario-select">
+                            <option value="">Escolhe o sistema de ficheiros...</option>
+                            <option value="FAT32">FAT32</option>
+                            <option value="exFAT">exFAT</option>
+                            <option value="NTFS">NTFS</option>
+                            <option value="EXT4">EXT4</option>
+                            <option value="XFS">XFS</option>
+                        </select>
+                        <textarea id="just-${i}" placeholder="Justifica a tua escolha aqui... (opcional, mas ajuda a aprender!)"></textarea>
+                        <div id="resultado-cenario-${i}" class="resultado-matching" style="display:none;"></div>
+                    </div>
+                `;
+            });
+            document.getElementById('cenario-container').innerHTML = html;
+        }
+        
+        function verificarCenarios() {
+            if (cenariosVerificados) return;
+            
+            let acertos = 0;
+            
+            dadosCenarios.forEach((c, i) => {
+                const select = document.getElementById(`cenario-select-${i}`);
+                const resultadoDiv = document.getElementById(`resultado-cenario-${i}`);
+                const respostaUsuario = select.value;
+                
+                // Desabilitar select
+                select.disabled = true;
+                
+                // Mostrar resultado
+                resultadoDiv.style.display = 'block';
+                
+                if (respostaUsuario === c.correta) {
+                    acertos++;
+                    resultadoDiv.className = 'resultado-matching correto';
+                    resultadoDiv.innerHTML = `✅ Correto! ${c.justificacao}`;
+                } else if (respostaUsuario === '') {
+                    resultadoDiv.className = 'resultado-matching errado';
+                    resultadoDiv.innerHTML = `❌ Não respondeste! A escolha ideal é <strong>${c.correta}</strong>. ${c.justificacao}`;
+                } else {
+                    resultadoDiv.className = 'resultado-matching errado';
+                    resultadoDiv.innerHTML = `❌ Escolheste <strong>${respostaUsuario}</strong>, mas o ideal é <strong>${c.correta}</strong>. ${c.justificacao}`;
+                }
+            });
+            
+            const pontos = Math.round((acertos / dadosCenarios.length) * 20);
+            pontuacao += pontos;
+            cenariosVerificados = true;
+            
+            // Mostrar resultado geral
+            document.getElementById('resultado-cenarios').style.display = 'block';
+            document.getElementById('resultado-cenarios').innerHTML = `
+                <div class="card" style="text-align:center;">
+                    <h3>Resultado do Nível 3</h3>
+                    <p style="font-size:1.3em;">Acertos: <strong>${acertos}/${dadosCenarios.length}</strong></p>
+                    <p class="pontuacao-nivel">+${pontos} pontos</p>
+                </div>
+            `;
+            
+            document.getElementById('btn-verificar-cenarios').style.display = 'none';
+            document.getElementById('btn-finalizar').style.display = 'inline-block';
+            
+            atualizarProgresso();
+        }
+        
+        function proximoNivel() {
+            const niveis = ['nivel1','nivel2','nivel3'];
+            for (let i = 0; i < niveis.length; i++) {
+                if (document.getElementById(niveis[i]).classList.contains('active')) {
+                    document.getElementById(niveis[i]).classList.remove('active');
+                    if (i+1 < niveis.length) {
+                        const prox = document.getElementById(niveis[i+1]);
+                        prox.classList.add('active');
+                        if (niveis[i+1] === 'nivel2') {
+                            perguntaAtual = 0;
+                            respostasQuiz = [];
+                            perguntaRespondida = false;
+                            mostrarPergunta();
+                        }
+                        if (niveis[i+1] === 'nivel3') {
+                            criarCenarios();
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        
+        function finalizarJogo() {
+            if (pontuacao > 100) pontuacao = 100;
+            
+            document.getElementById('nivel3').classList.remove('active');
+            document.getElementById('resultados').classList.add('active');
+            
+            document.getElementById('pontuacao-final').textContent = `Pontuação Final: ${Math.round(pontuacao)} / 100`;
+            
+            let feedback = '';
+            if (pontuacao >= 90) {
+                feedback = `<p><strong>🏆 Excelente!</strong> És um verdadeiro Mestre dos Sistemas de Ficheiros!</p>
+                <p>Dominas perfeitamente os conceitos e sabes escolher o sistema correto para cada situação.</p>`;
+            } else if (pontuacao >= 75) {
+                feedback = `<p><strong>👏 Muito Bom!</strong> Tens um conhecimento sólido dos sistemas de ficheiros.</p>
+                <p>Revisa as explicações dos itens que erraste para ficares ainda melhor.</p>`;
+            } else if (pontuacao >= 60) {
+                feedback = `<p><strong>👍 Bom progresso!</strong> Já compreendes bastante, mas ainda há espaço para melhorar.</p>
+                <p>Volta a jogar e presta atenção às analogias e explicações.</p>`;
+            } else if (pontuacao >= 40) {
+                feedback = `<p><strong>📚 A aprender!</strong> Estás no caminho certo. Os sistemas de ficheiros são complexos.</p>
+                <p>Recomendamos que voltes a fazer o jogo para reforçar os conceitos.</p>`;
+            } else {
+                feedback = `<p><strong>💪 Continua a estudar!</strong> Não desanimes, os sistemas de ficheiros são um tema desafiante.</p>
+                <p>Lê com atenção as explicações e faz o jogo novamente. Vais melhorar!</p>`;
+            }
+            
+            document.getElementById('feedback-final').innerHTML = feedback;
+            atualizarProgresso();
+        }
+        
+        function atualizarProgresso() {
+            const prog = Math.min(pontuacao, 100);
+            document.getElementById('progress-bar').style.width = prog + '%';
+        }
+        
+        function iniciarJogo() {
+            document.getElementById('menu').classList.remove('active');
+            document.getElementById('nivel1').classList.add('active');
+            criarInfoSistemas();
+            criarMatching();
+            document.getElementById('btn-verificar-matching').style.display = 'inline-block';
+            document.getElementById('btn-proximo-nivel1').style.display = 'none';
+        }
+        
+        function reiniciarJogo() {
+            pontuacao = 0;
+            perguntaAtual = 0;
+            respostasQuiz = [];
+            quizConcluido = false;
+            matchingVerificado = false;
+            cenariosVerificados = false;
+            perguntaRespondida = false;
+            document.getElementById('resultados').classList.remove('active');
+            document.getElementById('menu').classList.add('active');
+            document.getElementById('progress-bar').style.width = '0%';
+        }
+        
+        window.onload = () => {
+            // Jogo pronto para começar
+        };
+    </script>
+</body>
+</html>
